@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>FleetMind | TransLogix Fleet Intelligence</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <!-- Admin / Viewer Login Gate -->
+  <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
+    <div class="gate-shell">
+      <div class="gate-top">
+        <div class="brand">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h18l-2-6H5l-2 6Zm2 0v4h2v-4m10 0v4h2v-4M7 9l2-4h6l2 4"/></svg>
+          <span>FleetMind</span>
+        </div>
+        <button type="button" class="ghost icon-btn" id="gateTheme" aria-label="Toggle color theme" title="Toggle theme">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+        </button>
+      </div>
+
+      <h1 id="gateTitle">Sign in to FleetMind</h1>
+      <p class="lead">Enter your access key to open the workspace</p>
+
+      <div class="role-switch" role="radiogroup" aria-label="Access role">
+        <button type="button" class="role-opt on" data-role="admin" aria-checked="true">Administrator</button>
+        <button type="button" class="role-opt" data-role="viewer" aria-checked="false">Viewer</button>
+      </div>
+
+      <form id="gateForm">
+        <label class="field-label" for="key">Access key</label>
+        <input id="key" type="password" placeholder="fm_admin_…" autocomplete="one-time-code" required>
+        <button type="submit" class="cta">Open workspace</button>
+        <p class="err" id="gateErr" role="alert"></p>
+      </form>
+
+      <div class="gate-status" id="gateHealth">
+        <span class="dot"></span>
+        <span>Checking server connection…</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimal Header: Brand + Global Search + Marking Menu + Pull Cord -->
+  <header>
+    <div class="brand" id="brandHome" role="button" tabindex="0" title="Return to Command">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15h18l-2-6H5l-2 6Zm2 0v4h2v-4m10 0v4h2v-4M7 9l2-4h6l2 4"/></svg>
+      <span>FleetMind</span>
+    </div>
+
+    <div class="global-search-wrap" id="globalSearchWrap">
+      <svg class="icon search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="globalSearch" type="search" placeholder="Search vehicles, cities, faults, or dashboard sections…" autocomplete="off" aria-label="Search dashboard">
+      <div id="globalSearchDrop" class="search-drop" hidden></div>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="ghost icon-btn" id="notifTrigger" aria-label="Live notifications" title="Notifications">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span id="notifCount" class="notif-dot" hidden>0</span>
+      </button>
+      <button type="button" class="ghost" id="markingTrigger" aria-haspopup="menu" aria-expanded="false">Menu</button>
+      <div class="pull-cord-wrap" id="pullCordWrap">
+        <svg id="pullCordSvg" viewBox="0 0 120 136" width="120" height="136" aria-hidden="true">
+          <line id="lampWire" x1="60" y1="0" x2="60" y2="26" stroke-width="1.5"/>
+          <path id="lampShade" d="M51 26 h18 l20 26 q1 3 -2 3 h-54 q-3 0 -2 -3 Z"/>
+          <path id="lampBulb" d="M50 55 a10 8 0 0 0 20 0 Z"/>
+          <path id="cordLine" fill="none" stroke-linecap="round" stroke-width="1.5"/>
+          <path id="cordHit" fill="none" stroke="transparent" stroke-width="24" pointer-events="stroke"/>
+          <g id="cordBead">
+            <circle fill="transparent" r="20"/>
+            <rect id="cordBeadRect" height="16" rx="5" width="9" x="-4.5" y="1"/>
+          </g>
+        </svg>
+        <button type="button" class="sr-only" id="themeToggle" role="switch" aria-checked="true" aria-label="Toggle dark or light mode">Toggle theme</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Command Center -->
+    <section id="command" class="on">
+      <div class="kpis" id="kpis"></div>
+
+      <!-- Instant Fault Classification, NL Classifier & Semantic Duplication -->
+      <div class="surface" id="comp-instant">
+        <div class="panel-head">
+          <div>
+            <h2>Instant fault classification, NL classifier, and semantic duplication</h2>
+          </div>
+          <span id="instantStatus" class="sub">Ready</span>
+        </div>
+        <div class="inline-form">
+          <input id="instantText" maxlength="2000" placeholder="Type or paste any fleet report to classify faults, NL probabilities, and semantic duplicates immediately…">
+          <button type="button" class="cta" id="instantRun">Analyse</button>
+        </div>
+        <div id="instantOut" class="instant-grid"></div>
+      </div>
+
+      <!-- Enlarged Main Feature: 3D Fleet Carrier (180°) + Interactive India Map -->
+      <div class="hero-grid">
+        <div class="surface carrier-panel" id="comp-carrier">
+          <div class="panel-head">
+            <div>
+              <h2>Fleet carrier inspection</h2>
+            </div>
+            <div class="zoom-controls">
+              <button type="button" class="ghost icon-btn" id="zoomIn" aria-label="Zoom in">+</button>
+              <button type="button" class="ghost icon-btn" id="zoomOut" aria-label="Zoom out">−</button>
+            </div>
+          </div>
+
+          <div class="carrier-stage" id="carrierStage">
+            <canvas id="ship3d"></canvas>
+            <div class="blur-placeholder" id="shipPlaceholder"></div>
+          </div>
+
+          <div class="arc-controls">
+            <input type="range" id="shipAngle" min="-90" max="90" value="-28" aria-label="Rotate carrier 180 degrees">
+            <div class="bay-stepper">
+              <button type="button" class="ghost icon-btn" id="prevBay" aria-label="Previous vehicle bay">‹</button>
+              <span id="bayCounter" class="num">1 / 12</span>
+              <button type="button" class="ghost icon-btn" id="nextBay" aria-label="Next vehicle bay">›</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="surface map-panel" id="comp-map">
+          <div class="panel-head">
+            <div>
+              <h2>Regional outbreak map</h2>
+            </div>
+            <button type="button" class="ghost" id="clearCity" hidden>Show all</button>
+          </div>
+          <canvas id="radar" height="360"></canvas>
+          <div id="alerts" class="alerts-list"></div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="surface" id="comp-trends">
+          <h2>Fault reports over 30 days</h2>
+          <canvas id="trend" height="170"></canvas>
+          <h2 class="sub-h2">Top faults this week</h2>
+          <div id="bars"></div>
+        </div>
+
+        <div class="surface" id="comp-risk">
+          <div class="panel-head">
+            <div>
+              <h2>Vehicles needing attention</h2>
+            </div>
+            <span id="cityFilterNote" class="sub"></span>
+          </div>
+          <div id="risk" class="scroll"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NLP X-ray -->
+    <section id="xray">
+      <div class="surface" id="comp-xray">
+        <h2>NLP diagnostic X-ray</h2>
+        <textarea id="text" maxlength="2000" rows="3" placeholder="Type any complaint in English or Hinglish…"></textarea>
+        <div class="chips" id="examples"></div>
+        <div class="action-row">
+          <button type="button" class="cta" id="run">Analyse complaint</button>
+          <button type="button" class="ghost" id="voice">Speak</button>
+          <button type="button" class="ghost admin" id="save">Save as record</button>
+        </div>
+        <p class="err" id="xerr"></p>
+      </div>
+      <div id="pipe"></div>
+    </section>
+
+    <!-- Meaning Galaxy -->
+    <section id="galaxy">
+      <div class="surface" id="comp-galaxy">
+        <div class="panel-head">
+          <h2>Semantic fault galaxy</h2>
+          <button type="button" class="ghost" id="galaxyReset" hidden>Show all components</button>
+        </div>
+        <input id="probe" placeholder="Probe phrase, e.g. motor is getting heated">
+        <canvas id="stars" height="520"></canvas>
+        <p id="tip" class="math">Hover a point to inspect its record or click any fault below to isolate it</p>
+        <div id="legend" class="legend-grid"></div>
+      </div>
+    </section>
+
+    <!-- Hybrid Search -->
+    <section id="search">
+      <div class="surface" id="comp-search">
+        <h2>Hybrid incident search</h2>
+        <form id="sform" class="inline-form">
+          <input id="q" placeholder="engine hot in Chennai" required maxlength="500">
+          <button type="submit" class="cta">Search</button>
+        </form>
+        <div id="results"></div>
+      </div>
+    </section>
+
+    <!-- Ask the Fleet -->
+    <section id="ask">
+      <div class="surface" id="comp-ask">
+        <h2>Ask the fleet</h2>
+        <div id="chat"></div>
+        <div class="chips" id="asks"></div>
+        <form id="aform" class="inline-form">
+          <input id="aq" placeholder="Ask about faults, cities, vehicles, or repairs…" required maxlength="500">
+          <button type="submit" class="cta">Ask</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Human Review Queue -->
+    <section id="review">
+      <div class="surface" id="comp-review">
+        <h2>Supervisor review queue</h2>
+        <div id="queue"></div>
+      </div>
+    </section>
+
+    <!-- Maths & Data Lab -->
+    <section id="lab">
+      <div class="two-col">
+        <div class="surface" id="comp-roi">
+          <h2>Supervisor time saved</h2>
+          <label class="range-label">Records per day <b id="v1" class="num"></b>
+            <input type="range" id="r1" min="1000" max="20000" step="100" value="7500">
+          </label>
+          <label class="range-label">Seconds to read one record <b id="v2" class="num"></b>
+            <input type="range" id="r2" min="10" max="180" value="45">
+          </label>
+          <label class="range-label">Share handled automatically <b id="v3" class="num"></b>
+            <input type="range" id="r3" min="0" max="95" value="60">
+          </label>
+          <div id="roi" class="roi-box"></div>
+        </div>
+        <div class="surface">
+          <h2>Scoring equations</h2>
+          <h3>BM25</h3>
+          <p class="math">Σ idf(w) · f(k₁+1) / (f + k₁(1 − b + b·|d|/avg))</p>
+          <h3>Poisson outbreak test</h3>
+          <p class="math">P(X ≥ k | λ) = 1 − Σ e^(−λ)λⁱ/i! &lt; 0.01 / tests</p>
+          <h3>Noisy-OR severity</h3>
+          <p class="math">S = 1 − Π(1 − sᵢ)</p>
+          <h3>Repair confidence (Wilson lower bound)</h3>
+          <p class="math">(p̂ + z²/2n − z√(p̂(1−p̂)/n + z²/4n²)) / (1 + z²/n)</p>
+        </div>
+      </div>
+      <div class="surface admin" id="comp-upload">
+        <h2>Import real CSV records</h2>
+        <div class="inline-form">
+          <input type="file" id="file" accept=".csv">
+          <button type="button" class="cta" id="up">Upload CSV</button>
+        </div>
+        <p id="upmsg" class="sub"></p>
+      </div>
+    </section>
+
+    <!-- About & Live Architecture Workflow -->
+    <section id="about">
+      <div class="surface workflow-panel" id="workflowPanel">
+        <div class="panel-head">
+          <div>
+            <h2>Live frontend, API, and backend pipeline</h2>
+            <p class="sub" id="wfStats">Measuring live API telemetry…</p>
+          </div>
+          <div class="wf-controls">
+            <button type="button" class="ghost icon-btn" id="wfPlayPause" aria-label="Pause live workflow animation" title="Play / Pause">⏸</button>
+            <button type="button" class="ghost icon-btn" id="wfExpand" aria-label="Expand workflow view" title="Expand">⛶</button>
+          </div>
+        </div>
+        <canvas id="workflowCanvas" height="360"></canvas>
+      </div>
+
+      <div class="three-col">
+        <div class="surface">
+          <h2>Frontend layer</h2>
+          <p class="sub">Three.js 3D carrier inspection, regional canvas map, marking menu navigation, and live dashboard search.</p>
+        </div>
+        <div class="surface">
+          <h2>Flask API gateway</h2>
+          <p class="sub">Key-authenticated REST endpoints with rate limiting, constant-time key verification, and strict CSP.</p>
+        </div>
+        <div class="surface">
+          <h2>NLP and ML backend</h2>
+          <p class="sub">PII redaction, Hinglish normalisation, hybrid rules + logistic regression, Poisson outbreak detection, and BM25 + SVD search.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Live Notifications Drawer -->
+  <div id="notifBackdrop" class="sheet-backdrop" hidden>
+    <div id="notifSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="notifTitle">
+      <div class="sheet-handle" aria-hidden="true"><span></span></div>
+      <div class="panel-head">
+        <h2 id="notifTitle">Live notifications</h2>
+        <div class="wf-controls">
+          <button type="button" class="ghost" id="buzzerToggle">Sound on</button>
+          <button type="button" class="ghost icon-btn" id="closeNotif" aria-label="Close notifications">✕</button>
+        </div>
+      </div>
+      <div id="notifList" class="notif-list"></div>
+    </div>
+  </div>
+
+  <!-- Swipe-to-dismiss Vehicle / Bay Detail Sheet -->
+  <div id="sheetBackdrop" class="sheet-backdrop" hidden>
+    <div id="detailSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+      <div class="sheet-handle" id="sheetHandle" aria-hidden="true"><span></span></div>
+      <div class="panel-head">
+        <h2 id="sheetTitle">Vehicle details</h2>
+        <button type="button" class="ghost icon-btn" id="closeSheet" aria-label="Close details">✕</button>
+      </div>
+      <div id="sheetBody"></div>
+    </div>
+  </div>
+
+  <!-- Marking Menu Trail & Radial Disc -->
+  <svg id="markingTrailSvg" class="marking-trail" aria-hidden="true">
+    <path id="markingTrailPath" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/>
+  </svg>
+  <div id="markingDisc" class="marking-disc" role="menu" aria-label="Workspace navigation" tabindex="-1" hidden></div>
+  <div id="markingFlash" class="marking-flash" hidden></div>
+
+  <!-- Undo / Feedback Toast -->
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <script src="/static/vendor/three.min.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
